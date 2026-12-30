@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No event types and canRetrieveWindowContent=false: the service cannot see
+     what is on screen. It exists only to be allowed to draw the black layer. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackVisual"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/service_description"
+    android:settingsActivity="io.evgeny.darkside.MainActivity" />

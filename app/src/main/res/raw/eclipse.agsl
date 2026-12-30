@@ -1,0 +1,274 @@
+// The living background: a drifting nebula, stars, a streaming corona, and a moon that covers
+// the sun as dimming gets stronger.
+uniform float2 uSize;   // view size, px
+uniform float2 uSun;    // sun centre, px
+uniform float uR;       // sun radius, px
+uniform float uTime;    // seconds
+uniform float uShift;   // how far the moon is off the sun, in sun radii
+uniform float uStars;   // 1 = draw stars
+uniform float4 uCards[3];   // frosted panels: left, top, right, bottom, px
+uniform float uCorner;      // their corner radius, px
+
+// Everything random comes from two small pictures, not from arithmetic: hashes made of
+// arithmetic round differently from GPU to GPU, and then neighbouring cells disagree and tear.
+// uFog: 256 x 256 soft clouds that tile, three unrelated fields in red, green and blue.
+// uDots: 256 x 256 random bytes in red, green and blue.
+uniform shader uFog;
+uniform shader uDots;
+
+// The moon, longitude by latitude, 1024 x 512: red = brightness, green and blue = slopes.
+uniform shader uMoon;
+
+const float2 AWAY = float2(-0.74, 0.67);    // the direction the moon slides away
+const float2 AXIS = float2(0.951, -0.309);  // the sun's equator, where the corona reaches furthest
+
+// Clouds at p, in tiles. The picture is smooth and the GPU blends its pixels, so there are no
+// cell edges to show.
+float3 fog(float2 p) {
+    return uFog.eval(p * 256.0).rgb;
+}
+
+// One star per cell, most cells empty. A star fades out before the edge of its cell.
+// seed must be a whole number.
+float3 stars(float2 p, float seed, float keep, float size, float halo) {
+    float2 cell = floor(p);
+    float3 pick = uDots.eval(cell + seed + 0.5).rgb;
+    float d = length(p - cell - (pick.gb * 0.56 + 0.22));
+    float bright = max(pick.r - keep, 0.0) / (1.0 - keep);
+    float twinkle = 0.76 + 0.24 * sin(uTime * (0.7 + 2.4 * pick.g) + pick.b * 40.0);
+    float core = max(1.0 - d / (size * (0.45 + 0.55 * bright)), 0.0);
+    float glow = max(1.0 - d / 0.21, 0.0);
+    float3 tint = mix(float3(0.70, 0.80, 1.0), float3(1.0, 0.84, 0.68), fract(pick.r * 37.0));
+    return tint * (bright * twinkle * (bright * core * core + halo * glow * glow * glow));
+}
+
+// Now and then a shooting star crosses the upper sky. q: position in screen widths.
+float meteor(float2 q) {
+    float slot = floor(uTime / 19.0);
+    float3 pick = uDots.eval(float2(mod(slot, 256.0), 9.0) + 0.5).rgb;
+    float life = (uTime - slot * 19.0) / 0.8;
+    float2 way = float2(0.80, 0.60);
+    float2 from = float2(-0.1 + 0.9 * pick.g, 0.05 + 0.9 * pick.b) - q;
+    float behind = life * 0.5 + dot(from, way);
+    float aside = abs(from.x * way.y - from.y * way.x);
+    float trail = smoothstep(-0.004, 0.0, behind) * exp(-max(behind, 0.0) * 13.0);
+    return step(0.55, pick.r) * step(life, 1.0) * sin(3.14159 * life) * trail
+            * smoothstep(0.0035, 0.0, aside);
+}
+
+// How far a ray has grown at this point of its life, 0 to 1.
+float swell(float life) {
+    return smoothstep(0.0, 0.35, life) * smoothstep(1.0, 0.55, life);
+}
+
+// Long rays that come and go. Each of the four lives for its own time, swells, fades out, and
+// then returns at another angle, width and length. turn: angle in turns; e: height over the sun.
+float beams(float turn, float e) {
+    float sum = 0.0;
+    // Now and then all four would shine at once: together they get the light of one and a half.
+    float all = swell(fract(uTime / 7.0)) + swell(fract(uTime / 8.3 + 0.29))
+            + swell(fract(uTime / 9.6 + 0.58)) + swell(fract(uTime / 10.9 + 0.87));
+    for (int i = 0; i < 4; i++) {
+        float n = float(i);
+        float clock = uTime / (7.0 + 1.3 * n) + n * 0.29;
+        float life = fract(clock);
+        float3 pick = uDots.eval(float2(mod(floor(clock), 256.0), 20.0 + n) + 0.5).rgb;
+        // Each keeps to its own quarter of the circle, so that they never bunch up.
+        float at = (n + pick.r) / 4.0 + 0.012 * (life - 0.5);
+        float aside = abs(fract(turn - at + 0.5) - 0.5) * 6.2831853;
+        float width = (0.075 + 0.09 * pick.g) * (1.0 - 0.45 * min(e, 1.2));
+        float grown = swell(life);
+        float reach = (0.75 + 0.75 * pick.b) * (0.35 + 0.65 * grown);
+        float shape = max(1.0 - aside / width, 0.0);
+        sum += grown * shape * shape * (3.0 - 2.0 * shape) * exp(-e / reach) * smoothstep(0.0, 0.6, e);
+    }
+    return sum * min(1.0, 1.5 / max(all, 0.01));
+}
+
+// The sun's face: fine boiling grain, faint brighter threads, a few patches that flare and
+// cool, and a deeper colour towards the edge. p: position in sun radii.
+float3 sunFace(float2 p) {
+    float height = sqrt(max(1.0 - dot(p, p), 0.0));
+    float2 on = p / (0.55 + 0.45 * height);   // the pattern crowds together near the edge
+    float3 slow = fog(on * 0.45 + float2(uTime * 0.0040, uTime * -0.0025));
+    float2 swirl = (slow.rg - 0.5) * 0.14;
+    float3 mid = fog(on * 1.20 + swirl + float2(uTime * 0.0090, uTime * 0.0030));
+    float fine = 0.5 * fog(on * 3.10 - swirl + float2(0.31, uTime * -0.0190)).r
+            + 0.5 * fog(on * 3.90 + swirl + float2(uTime * 0.0210, 0.57)).g;
+    float thread = 1.0 - smoothstep(0.0, 0.16, abs(mid.g - 0.5));
+    float heat = 0.50 + 0.95 * (fine - 0.5) + 0.25 * (slow.b - 0.5) + 0.30 * (mid.r - 0.5) + 0.12 * thread;
+    float wave = 0.5 + 0.5 * sin(uTime * 0.55 + 14.0 * slow.g);
+    heat += 0.45 * smoothstep(0.60, 0.85, slow.r) * wave * wave;
+    heat = clamp(heat - 0.30 * (1.0 - height) * (1.0 - height), 0.0, 1.0);
+    float3 face = mix(float3(0.93, 0.71, 0.49), float3(0.99, 0.83, 0.65), smoothstep(0.0, 0.55, heat));
+    return mix(face, float3(1.0, 0.94, 0.83), smoothstep(0.45, 1.0, heat));
+}
+
+// Wisps of glowing gas that rise off the uncovered edge, sway and fade. p: in sun radii.
+float flares(float2 p, float e) {
+    float sum = 0.0;
+    float turn = atan(p.y, p.x) / 6.2831853;
+    for (int i = 0; i < 2; i++) {
+        float n = float(i);
+        float clock = uTime / (10.0 + 4.0 * n) + 0.45 * n;
+        float life = fract(clock);
+        float3 pick = uDots.eval(float2(mod(floor(clock), 256.0), 40.0 + n) + 0.5).rgb;
+        // -0.117 turns points at the uncovered side.
+        float aside = (fract(turn + 0.117 - (pick.r - 0.5) * 0.34 + 0.5) - 0.5) * 6.2831853;
+        float grown = smoothstep(0.0, 0.4, life) * smoothstep(1.0, 0.55, life);
+        // A curl of gas: it leans more the higher it gets, widens and thins out.
+        aside -= (pick.b > 0.5 ? 1.0 : -1.0) * (0.6 * e + 2.6 * e * e);
+        float wide = 0.055 + 0.30 * e;
+        float body = exp(-aside * aside / (wide * wide));
+        float gas = fog(float2(aside * 1.3, e * 1.1 - uTime * 0.016) + pick.gb).g;
+        float tall = (0.080 + 0.050 * pick.g) * (0.4 + 0.6 * grown);
+        sum += grown * body * smoothstep(0.20, 0.80, gas) * exp(-e / tall);
+    }
+    return sum;
+}
+
+// 1 inside a frosted panel, 0 outside.
+float glass(float2 xy) {
+    float inside = 0.0;
+    for (int i = 0; i < 3; i++) {
+        float2 middle = 0.5 * (uCards[i].xy + uCards[i].zw);
+        float2 extent = 0.5 * (uCards[i].zw - uCards[i].xy);
+        float2 d = abs(xy - middle) - extent + uCorner;
+        float distance = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - uCorner;
+        inside = max(inside, step(1.0, extent.x) * smoothstep(0.75, -0.75, distance));
+    }
+    return inside;
+}
+
+float3 tilt(float3 v) {
+    return float3(0.955 * v.x - 0.296 * v.y, 0.296 * v.x + 0.955 * v.y, v.z);
+}
+
+// The night side of a slowly turning globe. at: position on the disc, -1..1.
+float3 moonGround(float2 at) {
+    float3 up = tilt(float3(at, sqrt(max(1.0 - dot(at, at), 0.0))));
+    float lon = atan(up.x, up.z) / 6.2831853 + uTime * 0.0035;
+    float lat = asin(clamp(up.y, -1.0, 1.0)) / 3.14159265 + 0.5;
+    float3 map = uMoon.eval(float2(fract(lon) * 1024.0, clamp(lat * 512.0, 0.5, 511.5))).rgb;
+
+    // Tilt the surface by the slopes in the map, so that craters catch the light.
+    float3 east = normalize(float3(up.z, 0.0, -up.x) + float3(0.0001, 0.0, 0.0));
+    float3 south = cross(up, east);
+    float2 slope = (map.gb - 0.5) * 2.4;
+    float3 normal = normalize(up - slope.x * east - slope.y * south);
+
+    // Earthshine: a cold, even whisper that shows the seas but no relief.
+    float3 ground = float3(0.004, 0.004, 0.008);
+    ground += map.r * map.r * float3(0.014, 0.016, 0.026) * (0.25 + 0.75 * up.z);
+    // Sunlight grazes only the edge nearest the uncovered sun, and there the craters show.
+    float behind = max(dot(normal, tilt(float3(0.70, -0.64, -0.32))) - 0.17, 0.0);
+    ground += float3(1.0, 0.60, 0.42) * behind * behind * (0.26 + 0.5 * smoothstep(0.0, 0.4, uShift));
+    return ground;
+}
+
+half4 main(float2 xy) {
+    float2 q = xy / uSize.x;
+    float2 p = (xy - uSun) / uR;
+    float r = length(p);
+    float2 dir = p / max(r, 0.001);
+    float px = 1.5 / uR;
+    float e = max(r - 1.0, 0.0);
+
+    // Sky: two cloud layers sliding over each other, with dark dust lanes cut into them.
+    float down = xy.y / uSize.y;
+    float calm = 1.0 - 0.8 * smoothstep(0.5, 1.0, down);
+    float2 drift = float2(uTime * 0.0060, -uTime * 0.0038);
+    float3 warp = fog(q * 0.42 + drift * 0.4 + 0.37);
+    float3 cloud = fog(q * 0.86 + (warp.rg - 0.5) * 0.40 + drift);
+    float3 wisp = fog(q * 2.6 + (warp.gb - 0.5) * 0.22 - drift * 1.6 + 0.11);
+    float lanes = smoothstep(0.30, 0.62, cloud.b + 0.35 * (wisp.b - 0.5));
+    float violet = cloud.r * (0.72 + 0.56 * wisp.r);
+    float blue = cloud.g * (0.72 + 0.56 * wisp.g);
+    float3 col = mix(float3(0.020, 0.021, 0.048), float3(0.007, 0.007, 0.016), down);
+    col += float3(0.30, 0.20, 0.33) * violet * violet * violet * 0.60 * lanes * calm;
+    col += float3(0.10, 0.15, 0.29) * blue * blue * (1.0 * (0.4 + 0.6 * lanes) * calm);
+
+    // Corona. Around the sun the clouds are read by angle and distance, which draws them out
+    // into rays; they bend the way the sun's magnetic field does, fanning out at the poles and
+    // closing into long streamers along the equator.
+    float turn = atan(p.y, p.x) / 6.2831853;
+    float along = dot(dir, AXIS);
+    float across = dot(dir, float2(-AXIS.y, AXIS.x));
+    float equator = along * along;
+    float around = turn + 0.085 * along * across * (1.0 - exp(-e * 1.3));
+    float3 slow = fog(float2(around, 0.3 + uTime * 0.016));
+    float reach = slow.r;
+    around += (slow.g - 0.5) * 0.02 * e;
+    float fall = 2.3 - 1.0 * equator - 1.9 * (reach - 0.5);
+    float flow = uTime * 0.031;
+    float broad = fog(float2(around * 2.0 + 0.19, e * 0.020 - flow * 0.32)).b;
+    float rays = fog(float2(around * 5.0, e * 0.030 - flow * 0.55 + reach * 0.3)).g;
+    float threads = fog(float2(around * 11.0 + 0.37, e * 0.022 - flow * 0.12)).b;
+    float pulse = fog(float2(around * 3.0 + 0.71, e * 0.12 - flow)).r;
+    rays = 1.0 - abs(2.0 * rays - 1.0);
+    threads = 1.0 - abs(2.0 * threads - 1.0);
+    // Further out only the strongest rays last, so each one tapers to a point of its own.
+    float strength = 0.5 * broad + 0.5 * rays * rays;
+    float cut = 0.74 * (1.0 - exp(-e * 1.1)) - 0.12;
+    float silk = smoothstep(cut, cut + 0.36, strength) * (0.70 + 0.6 * threads * threads)
+            * (0.6 + 0.8 * pulse);
+    float body = 0.50 * exp(-e * fall * 3.4) + 0.30 * exp(-e * fall * 0.80);
+    body += 0.04 * equator * equator * exp(-e * 0.85);
+    float corona = body * mix(1.0, silk, smoothstep(0.0, 0.7, e));
+    corona = corona * 0.85 + 0.44 * beams(around, e) * (0.35 + 0.5 * rays + 0.5 * threads * threads);
+    float3 tint = mix(float3(0.50, 0.54, 0.86), float3(1.0, 0.76, 0.60), exp(-e * 1.6));
+    float3 light = tint * corona * 1.05;
+    light += float3(1.0, 0.84, 0.68) * exp(-e * 22.0) * (0.40 + 0.3 * rays);
+
+    // Stars: dust, ordinary ones and a few bright ones with a soft halo. The corona outshines
+    // the ones near it.
+    float3 sparkle = stars(q * 27.0, 3.0, 0.50, 0.11, 0.0) * 0.8
+            + stars(q * 12.0, 61.0, 0.56, 0.10, 0.0) * 1.5
+            + stars(q * 4.6, 127.0, 0.78, 0.055, 0.16) * 1.4;
+    sparkle += float3(0.95, 0.95, 1.0) * meteor(q) * 0.8;
+    col += uStars * sparkle * calm * clamp(1.0 - 2.5 * light.g, 0.0, 1.0);
+    col += light;
+
+    // Sun, then the moon in front of it.
+    float sun = smoothstep(1.0 + px, 1.0 - px, r);
+    if (sun > 0.0) {
+        col = mix(col, sunFace(p), sun);
+    }
+    if (e < 0.4) {
+        col += float3(1.0, 0.34, 0.18) * flares(p, e) * (1.0 - sun) * 0.70;
+    }
+    float2 m = p - AWAY * uShift;
+    float rm = length(m);
+    float moon = smoothstep(1.015 + px, 1.015 - px, rm);
+    if (moon > 0.0) {
+        col = mix(col, moonGround(m / 1.015), moon);
+    }
+
+    // The last bead of sunlight at the moon's edge.
+    float2 bead = p + AWAY * 0.99;
+    float bd = length(bead);
+    float shimmer = 1.0 + 0.16 * sin(uTime * 1.1) * sin(uTime * 0.37 + 1.0);
+    float2 arm = abs(float2(dot(bead, AWAY), dot(bead, float2(AWAY.y, -AWAY.x))));
+    float spike = exp(-arm.x * 46.0 - arm.y * 3.4) + exp(-arm.y * 46.0 - arm.x * 3.4);
+    float2 slant = abs(float2(arm.x - arm.y, arm.x + arm.y)) * 0.7071;
+    spike += 0.3 * (exp(-slant.x * 60.0 - slant.y * 6.5) + exp(-slant.y * 60.0 - slant.x * 6.5));
+    col += float3(1.0, 0.93, 0.82) * shimmer * (0.95 * exp(-bd * 8.5) + 0.34 * exp(-bd * 2.6) * float3(1.0, 0.72, 0.58) + 0.5 * spike);
+
+    // Too bright for the screen: fade to white evenly instead of clipping channel by channel.
+    float peak = max(col.r, max(col.g, col.b));
+    col = mix(col / max(peak, 1.0), float3(1.0), 0.9 * smoothstep(0.9, 2.6, peak));
+
+    // The corners fall off into the dark, which keeps the eye on the eclipse.
+    float2 corner = (xy / uSize - 0.5) * float2(1.0, 0.8);
+    col *= 1.0 - 0.9 * smoothstep(0.30, 0.75, length(corner));
+
+    // Frosted panels: the same sky without stars or detail, slightly lifted.
+    float3 soft = float3(0.058, 0.058, 0.088);
+    soft += float3(0.40, 0.23, 0.38) * 0.22 * warp.r + float3(0.12, 0.23, 0.42) * 0.22 * warp.g;
+    col = mix(col, soft, 0.94 * glass(xy));
+
+    // A little grain hides banding on dark OLED gradients.
+    float2 jitter = floor(fract(uTime * float2(7.0, 11.0)) * 256.0);
+    col += (uDots.eval(floor(xy) + jitter + 0.5).r - 0.5) * 0.012;
+    return half4(half3(clamp(col, 0.0, 1.0)), 1.0);
+}

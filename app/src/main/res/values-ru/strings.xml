@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Затемнение</string>
+    <string name="service_description">Кладёт поверх экрана прозрачный чёрный слой. Не читает содержимое экрана и не имеет доступа к интернету.</string>
+    <string name="enable_hint">Чтобы затемнять весь экран, включите «Dark Side» в специальных возможностях. Приложение не видит содержимое экрана и не имеет доступа к интернету.</string>
+    <string name="enable_button">Открыть настройки</string>
+    <string name="schedule_switch">По расписанию</string>
+    <string name="schedule_start">С %1$s</string>
+    <string name="schedule_end">До %1$s</string>
+    <string name="notification_switch">Показывать в уведомлениях</string>
+    <string name="notification_channel">Управление затемнением</string>
+    <string name="notification_on">Затемнение %1$d%%</string>
+    <string name="notification_off">Затемнение на паузе</string>
+    <string name="lighter">Светлее</string>
+    <string name="darker">Темнее</string>
+    <string name="pause">Пауза</string>
+    <string name="resume">Продолжить</string>
+    <string name="strength">Сила</string>
+    <string name="help">Подсказка</string>
+    <string name="about_title">Как это работает</string>
+    <string name="about_access_title">Зачем специальные возможности</string>
+    <string name="about_access">Они позволяют затемнить весь экран и не мешать касаниям. Больше ни для чего не используются.</string>
+    <string name="about_layer_title">Как затемняется экран</string>
+    <string name="about_layer">Экран накрывает прозрачный чёрный слой. Сила меняется кольцом или самой луной.</string>
+    <string name="about_sees_title">Чего приложение не видит</string>
+    <string name="about_sees">Ваш экран, набранный текст и нажатия.</string>
+    <string name="about_data_title">Ваши данные</string>
+    <string name="about_data">Ничего не собирается. Доступа к интернету нет.</string>
+    <string name="about_source_title">Открытый код</string>
+    <string name="about_source">Проверить самому на GitHub</string>
+    <string name="about_dark_title">Экран слишком тёмный?</string>
+    <string name="about_dark">Перезагрузите телефон, и затемнение выключится.</string>
+    <string name="about_tile_title">Быстрые настройки</string>
+    <string name="about_tile">Туда можно добавить плитку «Затемнение».</string>
+    <string name="consent_title">Перед включением</string>
+    <string name="consent_use">Dark Side использует службу специальных возможностей Android (AccessibilityService API) только для одного: рисует прозрачный чёрный слой поверх всего экрана, включая строку состояния, уведомления и экран блокировки.</string>
+    <string name="consent_data">Приложение не получает, не собирает и не передаёт никаких данных. Оно не может читать ваш экран, видеть, что вы набираете, или действовать за вас.</string>
+    <string name="consent_off">Отключить его можно в любой момент в настройках специальных возможностей.</string>
+    <string name="consent_agree">Согласиться</string>
+    <string name="consent_later">Не сейчас</string>
+    <string name="privacy">Политика конфиденциальности</string>
+</resources>

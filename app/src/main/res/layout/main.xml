@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <io.evgeny.darkside.SkyView
+        android:id="@+id/sky"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+    <ScrollView
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="16dp">
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+                <io.evgeny.darkside.DialView
+                    android:id="@+id/dial"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:minHeight="380dp" />
+                <ImageButton
+                    android:id="@+id/help_button"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/round"
+                    android:contentDescription="@string/help"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_help" />
+            </FrameLayout>
+            <Button
+                android:id="@+id/pause_button"
+                style="@style/Pill"
+                android:layout_marginBottom="16dp" />
+            <LinearLayout
+                android:id="@+id/enable_box"
+                style="@style/Card">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/enable_hint"
+                    android:textColor="@color/text"
+                    android:textSize="16sp" />
+                <Button
+                    android:id="@+id/enable_button"
+                    style="@style/Pill"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/enable_button" />
+                <Button
+                    android:id="@+id/about_link"
+                    style="@style/TextPill"
+                    android:text="@string/about_title" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/schedule_card" style="@style/Card">
+                <Switch
+                    android:id="@+id/schedule_switch"
+                    style="@style/Toggle"
+                    android:text="@string/schedule_switch" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="6dp"
+                    android:orientation="horizontal">
+                    <Button android:id="@+id/start_button" style="@style/Chip" android:layout_marginEnd="10dp" />
+                    <Button android:id="@+id/end_button" style="@style/Chip" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/notification_card" style="@style/Card">
+                <Switch
+                    android:id="@+id/notification_switch"
+                    style="@style/Toggle"
+                    android:text="@string/notification_switch" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

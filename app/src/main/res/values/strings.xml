@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Dark Side</string>
+    <string name="tile_label">Dimmer</string>
+    <string name="service_description">Places a see-through black layer over the screen. It does not read what is on the screen and has no internet access.</string>
+    <string name="enable_hint">To dim the whole screen, turn on “Dark Side” in Accessibility settings. It cannot see what is on your screen and has no internet access.</string>
+    <string name="enable_button">Open settings</string>
+    <string name="schedule_switch">Schedule</string>
+    <string name="schedule_start">From %1$s</string>
+    <string name="schedule_end">Until %1$s</string>
+    <string name="notification_switch">Show in notifications</string>
+    <string name="notification_channel">Dimming controls</string>
+    <string name="notification_on">Dimming %1$d%%</string>
+    <string name="notification_off">Dimming paused</string>
+    <string name="lighter">Lighter</string>
+    <string name="darker">Darker</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="strength">Strength</string>
+    <string name="help">Help</string>
+    <string name="about_title">How it works</string>
+    <string name="about_access_title">Why accessibility access</string>
+    <string name="about_access">It lets the app darken the whole screen without blocking your touches. That is all it is used for.</string>
+    <string name="about_layer_title">How it dims</string>
+    <string name="about_layer">A see-through black layer covers the screen. Drag the ring or the moon to change it.</string>
+    <string name="about_sees_title">What it can’t see</string>
+    <string name="about_sees">Your screen, your typing and your taps.</string>
+    <string name="about_data_title">Your data</string>
+    <string name="about_data">Nothing is collected. The app has no internet access.</string>
+    <string name="about_source_title">Open source</string>
+    <string name="about_source">Check the code yourself on GitHub</string>
+    <string name="source_url" translatable="false">https://github.com/Evgeny-/dark-side</string>
+    <string name="about_dark_title">Too dark to see?</string>
+    <string name="about_dark">Restart the phone. Dimming will be off.</string>
+    <string name="about_tile_title">Quick Settings</string>
+    <string name="about_tile">You can add a Dimmer tile there.</string>
+    <string name="consent_title">Before you turn it on</string>
+    <string name="consent_use">Dark Side uses Android’s AccessibilityService API for one thing: to draw a see-through black layer over the whole screen, including the status bar, notifications and lock screen.</string>
+    <string name="consent_data">It does not access, collect or share any data. It cannot read your screen, see what you type or act for you.</string>
+    <string name="consent_off">You can turn it off at any time in Accessibility settings.</string>
+    <string name="consent_agree">Agree</string>
+    <string name="consent_later">Not now</string>
+    <string name="privacy">Privacy policy</string>
+    <!-- The policy's web page. While it is empty, the link is hidden. -->
+    <string name="privacy_url" translatable="false">https://github.com/Evgeny-/dark-side/blob/main/PRIVACY.md</string>
+</resources>
