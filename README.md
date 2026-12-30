@@ -9,26 +9,25 @@ Plain black, no red tint, zero telemetry.
 
 **[Download the APK](https://github.com/Evgeny-/dark-side/releases/latest)** · Android 13+ · 250 KB
 
-<img src="docs/dark-side.webp" width="300" alt="The moon slides over the sun as the dimming gets stronger">
+<img src="docs/dark-side.webp" width="300" alt="The moon slides over the sun and the whole screen gets darker">
 
 </div>
 
-## It can't spy on you
+## How it works
 
-- **No internet permission.** It cannot send anything anywhere.
-- **No access to your screen,** your typing or your taps.
-- **No analytics, ads, accounts or third-party libraries.**
+Android's brightness slider has a floor, and so does Extra dim. Dark Side goes lower by laying a see-through black layer over the whole screen.
 
-You don't have to believe a README: [a test](app/src/test/java/io/evgeny/darkside/PrivacyTest.java) fails the build if the app ever asks for more.
+- **Less light, for real.** OLED pixels make their own light, so a darker pixel glows less.
+- **It adds up.** The layer sits on top of Extra dim and Night Light and takes away up to 85% more.
+- **Nothing gets in the way.** It covers the status bar and the lock screen too, and touches pass through. That is what the accessibility access is for.
 
-## What it does
-
-- Dims on top of Extra dim and Night Light, by up to 85%
-- Covers everything, even the status bar and the lock screen, and lets touches through
-- Turns on and off by schedule, from a notification or from Quick Settings
-- Shows the strength as a live eclipse: turn the ring or drag the moon
+Turn it on by schedule, from a notification or from Quick Settings. To set the strength, turn the ring or drag the moon.
 
 Too dark to see? Restart the phone, and dimming is off.
+
+## Privacy
+
+The app has no internet permission and collects nothing. It can't read your screen, your typing or your taps. [A test](app/src/test/java/io/evgeny/darkside/PrivacyTest.java) fails the build if that ever changes.
 
 ## Install
 
@@ -40,7 +39,7 @@ If Android says **Restricted setting**, open Settings → Apps → Dark Side →
 <details>
 <summary><b>The part nobody reads</b></summary>
 
-**Why accessibility access?** Android blocks touches under an ordinary overlay darker than 80%, and that overlay can't cover the status bar. A layer drawn by an accessibility service has neither limit. The service is [set up](app/src/main/res/xml/dim_service.xml) to draw and nothing else.
+**Why not an ordinary overlay?** Android blocks touches under one that is darker than 80%, and it can't cover the status bar. A layer drawn by an accessibility service has neither limit. The service is [set up](app/src/main/res/xml/dim_service.xml) to draw and nothing else.
 
 **Known limits.** The layer shows up in screenshots. Advanced Protection in Android 17 blocks apps like this one. From 2027 Android will make you [allow unverified developers](https://support.google.com/android/answer/17588095) once and wait 24 hours before installing.
 
