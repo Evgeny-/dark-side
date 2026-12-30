@@ -56,19 +56,6 @@
                         android:text="@string/privacy" />
                 </LinearLayout>
             </LinearLayout>
-            <LinearLayout
-                android:id="@+id/about_source"
-                style="@style/AboutRow"
-                android:background="?android:attr/selectableItemBackground">
-                <ImageView style="@style/AboutIcon" android:src="@drawable/ic_code" />
-                <LinearLayout style="@style/AboutText">
-                    <TextView style="@style/AboutTitle" android:text="@string/about_source_title" />
-                    <TextView
-                        style="@style/AboutBody"
-                        android:text="@string/about_source"
-                        android:textColor="@color/light" />
-                </LinearLayout>
-            </LinearLayout>
             <LinearLayout style="@style/AboutRow">
                 <ImageView style="@style/AboutIcon" android:src="@drawable/ic_restart" />
                 <LinearLayout style="@style/AboutText">
@@ -81,6 +68,19 @@
                 <LinearLayout style="@style/AboutText">
                     <TextView style="@style/AboutTitle" android:text="@string/about_tile_title" />
                     <TextView style="@style/AboutBody" android:text="@string/about_tile" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/about_source"
+                style="@style/AboutRow"
+                android:background="?android:attr/selectableItemBackground">
+                <ImageView style="@style/AboutIcon" android:src="@drawable/ic_code" />
+                <LinearLayout style="@style/AboutText">
+                    <TextView style="@style/AboutTitle" android:text="@string/about_source_title" />
+                    <TextView
+                        style="@style/AboutBody"
+                        android:text="@string/about_source"
+                        android:textColor="@color/light" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
