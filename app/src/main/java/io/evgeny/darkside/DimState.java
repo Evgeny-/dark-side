@@ -30,7 +30,6 @@ final class DimState {
     private static final String END = "end";
     private static final String NOTIFY = "notify";
     private static final String ASKED = "asked_notifications";
-    private static final String CONSENT_ASKED = "asked_consent";
 
     private final Context context;
     final SharedPreferences prefs;
@@ -108,15 +107,6 @@ final class DimState {
 
     void setNotify(boolean notify) {
         prefs.edit().putBoolean(NOTIFY, notify).apply();
-    }
-
-    /** Whether the consent was answered, either way: it comes up by itself only until then. */
-    boolean consentAsked() {
-        return prefs.getBoolean(CONSENT_ASKED, false);
-    }
-
-    void setConsentAsked() {
-        prefs.edit().putBoolean(CONSENT_ASKED, true).apply();
     }
 
     /** True once: the system dialog about notifications is offered a single time. */

@@ -32,7 +32,7 @@ The app has no internet permission and collects nothing. It can't read your scre
 ## Install
 
 1. Download the [APK](https://github.com/Evgeny-/dark-side/releases/latest) and open it.
-2. In the app, tap **Agree** and turn on **Dark Side** in Accessibility settings.
+2. In the app, tap **Open settings** and turn on **Dark Side** in Accessibility settings.
 
 If Android says **Restricted setting**, open Settings → Apps → Dark Side → ⋮ → **Allow restricted settings** ([Google's help](https://support.google.com/android/answer/12623953)).
 

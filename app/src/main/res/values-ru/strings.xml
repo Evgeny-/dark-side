@@ -32,11 +32,5 @@
     <string name="about_dark">Перезагрузите телефон, и затемнение выключится.</string>
     <string name="about_tile_title">Быстрые настройки</string>
     <string name="about_tile">Туда можно добавить плитку «Затемнение».</string>
-    <string name="consent_title">Перед включением</string>
-    <string name="consent_use">Dark Side использует службу специальных возможностей Android (AccessibilityService API) только для одного: рисует прозрачный чёрный слой поверх всего экрана, включая строку состояния, уведомления и экран блокировки.</string>
-    <string name="consent_data">Приложение не получает, не собирает и не передаёт никаких данных. Оно не может читать ваш экран, видеть, что вы набираете, или действовать за вас.</string>
-    <string name="consent_off">Отключить его можно в любой момент в настройках специальных возможностей.</string>
-    <string name="consent_agree">Согласиться</string>
-    <string name="consent_later">Не сейчас</string>
     <string name="privacy">Политика конфиденциальности</string>
 </resources>

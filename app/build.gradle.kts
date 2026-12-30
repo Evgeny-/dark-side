@@ -15,8 +15,8 @@ android {
         applicationId = "io.evgeny.darkside"
         minSdk = 33
         targetSdk = 36
-        versionCode = 24
-        versionName = "0.24"
+        versionCode = 25
+        versionName = "0.25"
     }
 
     if (signingKey != null) {

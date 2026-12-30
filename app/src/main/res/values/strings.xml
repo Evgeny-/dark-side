@@ -34,13 +34,6 @@
     <string name="about_dark">Restart the phone. Dimming will be off.</string>
     <string name="about_tile_title">Quick Settings</string>
     <string name="about_tile">You can add a Dimmer tile there.</string>
-    <string name="consent_title">Before you turn it on</string>
-    <string name="consent_use">Dark Side uses Android’s AccessibilityService API for one thing: to draw a see-through black layer over the whole screen, including the status bar, notifications and lock screen.</string>
-    <string name="consent_data">It does not access, collect or share any data. It cannot read your screen, see what you type or act for you.</string>
-    <string name="consent_off">You can turn it off at any time in Accessibility settings.</string>
-    <string name="consent_agree">Agree</string>
-    <string name="consent_later">Not now</string>
     <string name="privacy">Privacy policy</string>
-    <!-- The policy's web page. While it is empty, the link is hidden. -->
     <string name="privacy_url" translatable="false">https://github.com/Evgeny-/dark-side/blob/main/PRIVACY.md</string>
 </resources>

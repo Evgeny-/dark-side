@@ -1,7 +1,6 @@
 package io.evgeny.darkside;
 
 import android.Manifest;
-import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
 import android.app.Dialog;
 import android.app.NotificationManager;
@@ -19,7 +18,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
-import android.view.accessibility.AccessibilityManager;
 import android.widget.Button;
 import android.widget.Switch;
 import java.time.LocalTime;
@@ -36,7 +34,7 @@ public class MainActivity extends Activity
     private Button startButton;
     private Button endButton;
     private Switch notificationSwitch;
-    private Dialog panel;
+    private Dialog help;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,7 +63,7 @@ public class MainActivity extends Activity
         findViewById(R.id.about_link).setOnClickListener(v -> explain());
         enableBox = findViewById(R.id.enable_box);
 
-        findViewById(R.id.enable_button).setOnClickListener(v -> askConsent());
+        findViewById(R.id.enable_button).setOnClickListener(v -> openAccessibility());
 
         scheduleSwitch = findViewById(R.id.schedule_switch);
         startButton = findViewById(R.id.start_button);
@@ -89,61 +87,40 @@ public class MainActivity extends Activity
         });
     }
 
-    /**
-     * Says what the accessibility access is for and asks to agree. This is the only way from the app
-     * to the system's accessibility settings, as Google Play requires.
-     */
-    private void askConsent() {
-        Dialog dialog = openPanel(R.layout.consent);
-        // Only the button agrees: a tap outside does nothing and Back means "not now".
-        dialog.setCanceledOnTouchOutside(false);
-        dialog.setOnCancelListener(d -> state.setConsentAsked());
-        dialog.findViewById(R.id.consent_agree).setOnClickListener(v -> {
-            state.setConsentAsked();
-            dialog.dismiss();
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        });
-        dialog.findViewById(R.id.consent_later).setOnClickListener(v -> dialog.cancel());
+    private void openAccessibility() {
+        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
     }
 
-    /** What the app does with its access. Before the access is given, it leads to the consent. */
+    /** What the app does with its access. Before the access is given, it leads to the settings. */
     private void explain() {
+        closeHelp();
         boolean running = DimService.isRunning();
-        Dialog dialog = openPanel(R.layout.about);
-        dialog.setCanceledOnTouchOutside(true);
-        Button button = dialog.findViewById(R.id.about_button);
+        help = new Dialog(this, R.style.AboutDialog);
+        help.setContentView(R.layout.about);
+        help.setCanceledOnTouchOutside(true);
+        Button button = help.findViewById(R.id.about_button);
         button.setText(running ? android.R.string.ok : R.string.enable_button);
         button.setOnClickListener(v -> {
-            dialog.dismiss();
+            closeHelp();
             if (!running) {
-                askConsent();
+                openAccessibility();
             }
         });
-        String policy = getString(R.string.privacy_url);
-        View link = dialog.findViewById(R.id.privacy_link);
-        link.setVisibility(policy.isEmpty() ? View.GONE : View.VISIBLE);
-        link.setOnClickListener(v -> openPage(policy));
-        dialog.findViewById(R.id.about_source).setOnClickListener(
+        help.findViewById(R.id.privacy_link).setOnClickListener(
+                v -> openPage(getString(R.string.privacy_url)));
+        help.findViewById(R.id.about_source).setOnClickListener(
                 v -> openPage(getString(R.string.source_url)));
-    }
-
-    /** One panel at a time, at the bottom of the screen. */
-    private Dialog openPanel(int layout) {
-        closePanel();
-        panel = new Dialog(this, R.style.AboutDialog);
-        panel.setContentView(layout);
-        Window window = panel.getWindow();
+        Window window = help.getWindow();
         window.setBackgroundDrawableResource(R.drawable.panel_inset);
         window.setGravity(Gravity.BOTTOM);
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        panel.show();
-        return panel;
+        help.show();
     }
 
-    private void closePanel() {
-        if (panel != null) {
-            panel.dismiss();
-            panel = null;
+    private void closeHelp() {
+        if (help != null) {
+            help.dismiss();
+            help = null;
         }
     }
 
@@ -156,17 +133,9 @@ public class MainActivity extends Activity
         }
     }
 
-    /** Unlike DimService.isRunning(), also true while the service is still starting. */
-    private boolean accessGiven() {
-        return DimService.isRunning() || getSystemService(AccessibilityManager.class)
-                .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).stream()
-                .anyMatch(info -> getPackageName().equals(
-                        info.getResolveInfo().serviceInfo.packageName));
-    }
-
     @Override
     protected void onDestroy() {
-        closePanel();
+        closeHelp();
         super.onDestroy();
     }
 
@@ -196,9 +165,6 @@ public class MainActivity extends Activity
         DimService.refresh();
         if (DimService.isRunning() && state.wantsNotification() && !notificationsAllowed()) {
             askForNotifications();
-        }
-        if (!state.consentAsked() && !accessGiven() && (panel == null || !panel.isShowing())) {
-            askConsent();
         }
     }
 

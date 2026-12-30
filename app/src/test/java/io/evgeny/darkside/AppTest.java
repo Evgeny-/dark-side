@@ -243,19 +243,26 @@ public class AppTest {
         assertEquals(0, notifications().getActiveNotifications().length);
     }
 
+    /** At first launch nothing is in the way: a hint, and a button that opens the settings. */
     @Test
-    public void helpLeadsThroughTheConsentToTheSettings() {
+    public void setupIsOneButton() {
+        service.onUnbind(null);
+        ShadowDialog.reset();
+        activity = Robolectric.setupActivity(MainActivity.class);
+        idle();
+        assertNull(ShadowDialog.getLatestDialog());
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.enable_box).getVisibility());
+        activity.findViewById(R.id.enable_button).performClick();
+        assertEquals(Settings.ACTION_ACCESSIBILITY_SETTINGS, nextScreen().getAction());
+    }
+
+    @Test
+    public void helpLeadsToTheSettings() {
         service.onUnbind(null);
         Dialog help = open(R.id.about_link);
         help.findViewById(R.id.about_button).performClick();
         idle();
         assertFalse(help.isShowing());
-        assertNull("the consent comes first", nextScreen());
-        Dialog consent = ShadowDialog.getLatestDialog();
-        assertTrue(consent.isShowing());
-        consent.findViewById(R.id.consent_agree).performClick();
-        idle();
-        assertFalse(consent.isShowing());
         assertEquals(Settings.ACTION_ACCESSIBILITY_SETTINGS, nextScreen().getAction());
     }
 
